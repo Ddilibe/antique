@@ -35,4 +35,17 @@ const notes = defineCollection({
   }),
 });
 
-export const collections = { journal, notes };
+const links = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/links' }),
+  schema: z.object({
+    title: z.string(),
+    url: z.url(),
+    description: z.string(),
+    date: z.coerce.date(),
+    tags: z.array(z.string()).default([]),
+    featured: z.boolean().default(false),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { journal, notes, links };

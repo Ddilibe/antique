@@ -1,11 +1,15 @@
 import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
-import { getPublishedJournal, getPublishedNotes } from '../lib/content';
+import { getPublishedJournal, getPublishedLinks, getPublishedNotes } from '../lib/content';
 import { SITE } from '../consts';
 import { formatDate, truncate } from '../lib/utils';
 
 export async function GET(context: APIContext) {
-  const [journal, notes] = await Promise.all([getPublishedJournal(), getPublishedNotes()]);
+  const [journal, notes, links] = await Promise.all([
+    getPublishedJournal(),
+    getPublishedNotes(),
+    getPublishedLinks(),
+  ]);
 
   const items = [
     ...journal.map((entry) => ({
@@ -20,6 +24,13 @@ export async function GET(context: APIContext) {
       description: truncate((entry.body ?? '').replace(/\s+/g, ' ').trim(), 240),
       pubDate: entry.data.date,
       link: `/notes/${entry.id}/`,
+      categories: entry.data.tags,
+    })),
+    ...links.map((entry) => ({
+      title: entry.data.title,
+      description: entry.data.description,
+      pubDate: entry.data.date,
+      link: entry.data.url,
       categories: entry.data.tags,
     })),
   ].sort((a, b) => b.pubDate.getTime() - a.pubDate.getTime());

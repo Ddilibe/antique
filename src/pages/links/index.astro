@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LinkCard from '../../components/LinkCard.astro';
+import { getFeaturedLinks, getPublishedLinks } from '../../lib/content';
+
+const [links, featured] = await Promise.all([getPublishedLinks(), getFeaturedLinks()]);
+const featuredIds = new Set(featured.map((entry) => entry.id));
+const rest = links.filter((entry) => !featuredIds.has(entry.id));
+---
+
+<BaseLayout
+  title="Links"
+  description="Links worth keeping, each with a short note on what it says."
+>
+  <header class="page-head">
+    <div class="container container--narrow">
+      <p class="eyebrow">Elsewhere</p>
+      <h1 class="page-head__title">Links</h1>
+      <p class="page-head__lede">
+        Things read and worth keeping — {links.length} {links.length === 1 ? 'link' : 'links'}
+        with a short note on what each one says.
+      </p>
+    </div>
+  </header>
+
+  {featured.length > 0 && (
+    <section class="section section--tight" data-pagefind-body>
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-head__title">Worth keeping</h2>
+        </div>
+        <div class="link-list">
+          {featured.map((entry) => <LinkCard entry={entry} />)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {(rest.length > 0 || links.length === 0) && (
+    <section class="section section--tight" data-pagefind-body>
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-head__title">
+            {featured.length > 0 ? 'More links' : 'All links'}
+          </h2>
+        </div>
+        {rest.length > 0 ? (
+          <div class="link-list">
+            {rest.map((entry) => <LinkCard entry={entry} />)}
+          </div>
+        ) : (
+          <p class="empty-state">No links have been added yet.</p>
+        )}
+      </div>
+    </section>
+  )}
+</BaseLayout>

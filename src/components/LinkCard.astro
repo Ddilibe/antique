@@ -1,0 +1,41 @@
+---
+import type { LinkEntry } from '../lib/content';
+import { formatDate, isoDate, slugify } from '../lib/utils';
+
+interface Props {
+  entry: LinkEntry;
+  compact?: boolean;
+}
+
+const { entry, compact = false } = Astro.props;
+const { title, url, description, date, tags, featured } = entry.data;
+const domain = new URL(url).hostname.replace(/^www\./, '');
+---
+
+<article class:list={['link-card', compact && 'link-card--compact']} id={entry.id}>
+  <div class="link-card__head">
+    <time class="link-card__date" datetime={isoDate(date)}>
+      {formatDate(date, 'month-day')}
+    </time>
+    {featured && <span class="link-card__flag">Featured</span>}
+  </div>
+
+  <h3 class="link-card__title">
+    <a href={url} target="_blank" rel="noopener noreferrer">
+      {title} <span aria-hidden="true">↗</span>
+    </a>
+  </h3>
+
+  <p class="link-card__brief">{description}</p>
+
+  <div class="link-card__foot">
+    <span class="link-card__domain">{domain}</span>
+    {tags.length > 0 && (
+      <div class="cluster" style="--cluster-gap: 0.35rem;">
+        {tags.slice(0, 3).map((tag) => (
+          <a class="tag" href={`/tags/${slugify(tag)}/`}>{tag}</a>
+        ))}
+      </div>
+    )}
+  </div>
+</article>

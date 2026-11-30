@@ -86,4 +86,55 @@ test.describe('Antique', () => {
     expect(body).toContain('<rss');
     expect(body).toContain('/journal/');
   });
+
+  test('the links page lists briefs and external destinations', async ({ page }) => {
+    await page.goto('/links');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Links');
+
+    const card = page.locator('.link-card').first();
+    await expect(card).toBeVisible();
+    await expect(card.locator('.link-card__brief')).not.toBeEmpty();
+    await expect(card.locator('.link-card__title a')).toHaveAttribute('target', '_blank');
+    await expect(card.locator('.link-card__title a')).toHaveAttribute(
+      'href',
+      'https://example.com/slow-reading',
+    );
+  });
+
+  test('the homepage previews recent links', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('heading', { name: 'Links worth keeping' })).toBeVisible();
+    await expect(page.locator('.link-card').first()).toBeVisible();
+  });
+
+  test('the archive includes links', async ({ page }) => {
+    await page.goto('/archive');
+    await expect(page.locator('.archive-item__kind').filter({ hasText: 'Link' }).first()).toBeVisible();
+  });
+
+  test('tag pages include links', async ({ page }) => {
+    await page.goto('/tags/reading');
+    await expect(page.getByRole('heading', { name: 'Links' })).toBeVisible();
+    await expect(page.locator('.link-card').first()).toBeVisible();
+  });
+
+  test('the RSS feed includes links', async ({ request }) => {
+    const response = await request.get('/rss.xml');
+    const body = await response.text();
+    expect(body).toContain('A field guide to slow reading');
+    expect(body).toContain('https://example.com/slow-reading');
+  });
+
+  test('search finds link briefs through the Pagefind index', async ({ page }) => {
+    await page.goto('/search');
+    const input = page.locator('.pagefind-ui__search-input');
+    await expect(input).toBeVisible({ timeout: 15_000 });
+
+    await input.fill('reading fewer things more carefully');
+    const result = page
+      .locator('.pagefind-ui__result')
+      .filter({ hasText: 'reading fewer things more carefully' })
+      .first();
+    await expect(result).toBeVisible({ timeout: 15_000 });
+  });
 });

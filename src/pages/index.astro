@@ -2,15 +2,32 @@
 import { render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostCard from '../components/PostCard.astro';
+import LinkCard from '../components/LinkCard.astro';
 import Newsletter from '../components/Newsletter.astro';
-import { getFeaturedJournal, getPublishedJournal, getPublishedNotes, entryReadingTime } from '../lib/content';
+import {
+  getFeaturedJournal,
+  getFeaturedLinks,
+  getPublishedJournal,
+  getPublishedLinks,
+  getPublishedNotes,
+  entryReadingTime,
+} from '../lib/content';
 import { formatDate, isoDate, slugify } from '../lib/utils';
 import { ISSUE, SITE } from '../consts';
 
-const [journal, notes] = await Promise.all([getPublishedJournal(), getPublishedNotes()]);
+const [journal, notes, links] = await Promise.all([
+  getPublishedJournal(),
+  getPublishedNotes(),
+  getPublishedLinks(),
+]);
 const featured = await getFeaturedJournal();
 const rest = journal.filter((entry) => entry.id !== featured?.id).slice(0, 4);
 const recentNotes = notes.slice(0, 4);
+const featuredLinks = await getFeaturedLinks();
+const previewLinks = [
+  ...featuredLinks,
+  ...links.filter((entry) => !featuredLinks.some((featured) => featured.id === entry.id)),
+].slice(0, 3);
 
 const renderedNotes = await Promise.all(
   recentNotes.map(async (note) => ({ note, ...(await render(note)) })),
@@ -44,6 +61,8 @@ const totalWords = journal.reduce((sum, entry) => {
           <dd>{journal.length} essays</dd>
           <dt>In the margins</dt>
           <dd>{notes.length} notes</dd>
+          <dt>In the links</dt>
+          <dd>{links.length} links</dd>
           <dt>Words so far</dt>
           <dd>{totalWords.toLocaleString('en-US')}</dd>
         </dl>
@@ -130,6 +149,20 @@ const totalWords = journal.reduce((sum, entry) => {
       </div>
     </div>
   </section>
+
+  {previewLinks.length > 0 && (
+    <section class="section section--tight">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-head__title">Links worth keeping</h2>
+          <a class="section-head__link" href="/links">All links →</a>
+        </div>
+        <div class="link-list">
+          {previewLinks.map((entry) => <LinkCard entry={entry} compact />)}
+        </div>
+      </div>
+    </section>
+  )}
 
   <section class="section">
     <div class="container">

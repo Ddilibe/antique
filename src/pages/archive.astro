@@ -1,16 +1,20 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getPublishedJournal, getPublishedNotes } from '../lib/content';
+import { getPublishedJournal, getPublishedLinks, getPublishedNotes } from '../lib/content';
 import { formatDate, isoDate, sortByDateDesc, truncate } from '../lib/utils';
 
-const [journal, notes] = await Promise.all([getPublishedJournal(), getPublishedNotes()]);
+const [journal, notes, links] = await Promise.all([
+  getPublishedJournal(),
+  getPublishedNotes(),
+  getPublishedLinks(),
+]);
 
 type ArchiveItem = {
   id: string;
   title: string;
   date: Date;
   href: string;
-  kind: 'Essay' | 'Note';
+  kind: 'Essay' | 'Note' | 'Link';
 };
 
 const items: ArchiveItem[] = [
@@ -30,6 +34,13 @@ const items: ArchiveItem[] = [
     href: `/notes/${entry.id}/`,
     kind: 'Note' as const,
   })),
+  ...links.map((entry) => ({
+    id: entry.id,
+    title: entry.data.title,
+    date: entry.data.date,
+    href: entry.data.url,
+    kind: 'Link' as const,
+  })),
 ];
 
 const sorted = sortByDateDesc(items);
@@ -38,15 +49,15 @@ const years = [...new Set(sorted.map((item) => item.date.getUTCFullYear()))];
 
 <BaseLayout
   title="Archive"
-  description="Every essay and note published in Antique, arranged by year."
+  description="Every essay, note, and link published in Antique, arranged by year."
 >
   <header class="page-head">
     <div class="container container--narrow">
       <p class="eyebrow">Everything, in order</p>
       <h1 class="page-head__title">Archive</h1>
       <p class="page-head__lede">
-        The complete record — {journal.length} essays and {notes.length} notes, from the most recent
-        backwards.
+        The complete record — {journal.length} essays, {notes.length} notes, and {links.length} links,
+        from the most recent backwards.
       </p>
     </div>
   </header>
