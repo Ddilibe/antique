@@ -97,7 +97,7 @@ test.describe('Antique', () => {
     await expect(card.locator('.link-card__title a')).toHaveAttribute('target', '_blank');
     await expect(card.locator('.link-card__title a')).toHaveAttribute(
       'href',
-      'https://example.com/slow-reading',
+      'https://x.com/AndrewCurran_/status/2127127873802911864?s=19',
     );
   });
 
@@ -113,7 +113,7 @@ test.describe('Antique', () => {
   });
 
   test('tag pages include links', async ({ page }) => {
-    await page.goto('/tags/reading');
+    await page.goto('/tags/cryptography');
     await expect(page.getByRole('heading', { name: 'Links' })).toBeVisible();
     await expect(page.locator('.link-card').first()).toBeVisible();
   });
@@ -121,8 +121,8 @@ test.describe('Antique', () => {
   test('the RSS feed includes links', async ({ request }) => {
     const response = await request.get('/rss.xml');
     const body = await response.text();
-    expect(body).toContain('A field guide to slow reading');
-    expect(body).toContain('https://example.com/slow-reading');
+    expect(body).toContain('The coming cryptography incident');
+    expect(body).toContain('https://x.com/AndrewCurran_/status/2127127873802911864?s=19');
   });
 
   test('search finds link briefs through the Pagefind index', async ({ page }) => {
@@ -130,10 +130,10 @@ test.describe('Antique', () => {
     const input = page.locator('.pagefind-ui__search-input');
     await expect(input).toBeVisible({ timeout: 15_000 });
 
-    await input.fill('reading fewer things more carefully');
+    await input.fill('incident-review group');
     const result = page
       .locator('.pagefind-ui__result')
-      .filter({ hasText: 'reading fewer things more carefully' })
+      .filter({ hasText: 'incident-review group' })
       .first();
     await expect(result).toBeVisible({ timeout: 15_000 });
   });
