@@ -1,0 +1,88 @@
+---
+import winterMagic from '../assets/music/Moavii - Winter Magic (freetouse.com).mp3';
+---
+
+<aside class="music-player" aria-label="Music player" data-music-player>
+  <button class="music-player__button" type="button" aria-pressed="false" aria-label="Play Winter Magic" data-music-toggle>
+    <svg class="music-player__icon music-player__icon--play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <path d="M8 6.5v11l9-5.5z" stroke-linejoin="round"></path>
+    </svg>
+    <svg class="music-player__icon music-player__icon--pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <path d="M8 6.5v11M16 6.5v11" stroke-linecap="round"></path>
+    </svg>
+  </button>
+
+  <div class="music-player__meta">
+    <p class="music-player__title">
+      <span class="music-player__track">Winter Magic</span>
+      <span class="music-player__artist">Moavii</span>
+    </p>
+    <p class="music-player__credit">
+      Music track: Winter Magic by Moavii
+      <span aria-hidden="true">·</span>
+      <a href="https://freetouse.com/music" target="_blank" rel="noopener noreferrer">Source: https://freetouse.com/music</a>
+      <span aria-hidden="true">·</span>
+      <span>Copyright Free Music for Videos</span>
+    </p>
+  </div>
+
+  <label class="music-player__volume" aria-label="Volume">
+    <svg class="music-player__volume-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <path d="M4 9v6h3.2L11 19V5L7.2 9H4Z" stroke-linejoin="round"></path>
+      <path d="M15 9.5a3.5 3.5 0 0 1 0 5M18.2 7a7 7 0 0 1 0 10" stroke-linecap="round"></path>
+    </svg>
+    <input class="music-player__range" type="range" min="0" max="100" value="60" data-music-volume />
+  </label>
+
+  <audio data-music-audio preload="auto" loop src={winterMagic}></audio>
+</aside>
+
+<script>
+  const player = document.querySelector<HTMLElement>('[data-music-player]');
+  const toggle = player?.querySelector<HTMLButtonElement>('[data-music-toggle]');
+  const audio = player?.querySelector<HTMLAudioElement>('[data-music-audio]');
+  const volume = player?.querySelector<HTMLInputElement>('[data-music-volume]');
+
+  const sync = (playing: boolean) => {
+    if (!toggle) return;
+    toggle.setAttribute('aria-pressed', String(playing));
+    toggle.setAttribute('aria-label', playing ? 'Pause Winter Magic' : 'Play Winter Magic');
+  };
+
+  const setVolume = (value: number) => {
+    if (!audio) return;
+    audio.volume = Math.min(1, Math.max(0, value / 100));
+  };
+
+  if (volume) setVolume(Number(volume.value));
+
+  const play = async () => {
+    if (!audio) return;
+    try {
+      await audio.play();
+      sync(true);
+    } catch {
+      sync(false);
+    }
+  };
+
+  toggle?.addEventListener('click', async () => {
+    if (!audio) return;
+    if (audio.paused) {
+      await play();
+    } else {
+      audio.pause();
+      sync(false);
+    }
+  });
+
+  void play();
+
+  volume?.addEventListener('input', () => {
+    setVolume(Number(volume.value));
+  });
+
+  audio?.addEventListener('play', () => sync(true));
+  audio?.addEventListener('pause', () => sync(false));
+  audio?.addEventListener('ended', () => sync(false));
+</script>
