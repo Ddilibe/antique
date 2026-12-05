@@ -10,6 +10,7 @@ import '../styles/global.css';
 
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import MusicPlayer from '../components/MusicPlayer.astro';
 import { SITE } from '../consts';
 
 interface Props {
@@ -88,8 +89,7 @@ const websiteJsonLd = {
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="alternate" type="application/rss+xml" title={`${SITE.name} — Journal`} href="/rss.xml" />
     <meta name="generator" content={Astro.generator} />
-    <meta name="theme-color" content="#f2ecdf" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#14110d" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#182418" data-theme-color />
     <meta
       name="robots"
       content={
@@ -125,12 +125,18 @@ const websiteJsonLd = {
 
     <script is:inline>
       (() => {
+        const themeColors = { light: '#f2ecdf', dark: '#14110d', christmas: '#182418' };
         try {
           const stored = localStorage.getItem('antique-theme');
-          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          document.documentElement.dataset.theme = stored || (prefersDark ? 'dark' : 'light');
+          const theme =
+            stored === 'light' || stored === 'dark' || stored === 'christmas'
+              ? stored
+              : 'christmas';
+          document.documentElement.dataset.theme = theme;
+          const meta = document.querySelector('meta[data-theme-color]');
+          if (meta) meta.setAttribute('content', themeColors[theme]);
         } catch {
-          document.documentElement.dataset.theme = 'light';
+          document.documentElement.dataset.theme = 'christmas';
         }
       })();
     </script>
@@ -139,11 +145,20 @@ const websiteJsonLd = {
   <body data-route={currentPath}>
     <a class="skip-link" href="#main">Skip to content</a>
     {showProgress && <div class="reading-progress" aria-hidden="true"></div>}
+    <div class="snow" aria-hidden="true">
+      {Array.from({ length: 28 }, (_, i) => (
+        <span
+          class="snow__flake"
+          style={`--x:${((i * 37) % 100)}%;--size:${0.22 + (i % 5) * 0.08}rem;--delay:${(i % 14) * -1.2}s;--duration:${12 + (i % 7) * 2.5}s;--drift:${((i % 5) - 2) * 1.1}rem;--opacity:${0.28 + (i % 4) * 0.12};`}
+        />
+      ))}
+    </div>
     <SiteHeader />
     <main id="main">
       <slot />
     </main>
     <SiteFooter />
+    <MusicPlayer />
 
     <script>
       const bar = document.querySelector<HTMLElement>('.reading-progress');

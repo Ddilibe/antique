@@ -43,6 +43,10 @@ function isActive(href: string): boolean {
           <circle cx="12" cy="12" r="4"></circle>
           <path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8" stroke-linecap="round"></path>
         </svg>
+        <svg class="spruce" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M12 2.5 7 8h2.2l-3.4 4.2h2.6L5 17h14l-3.4-4.8h2.6L14.8 8H17z" stroke-linejoin="round"></path>
+          <path d="M12 17v4.5" stroke-linecap="round"></path>
+        </svg>
       </button>
       <button
         class="icon-button nav-toggle"
@@ -78,11 +82,21 @@ function isActive(href: string): boolean {
     navToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
   };
 
+  const themes = ['light', 'dark', 'christmas'] as const;
+  type Theme = (typeof themes)[number];
+  const themeMeta: Record<Theme, { next: Theme; label: string }> = {
+    light: { next: 'dark', label: 'dark' },
+    dark: { next: 'christmas', label: 'Christmas' },
+    christmas: { next: 'light', label: 'light' },
+  };
+
   const syncThemeLabel = () => {
     if (!themeToggle) return;
-    const dark = document.documentElement.dataset.theme === 'dark';
-    themeToggle.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
-    themeToggle.setAttribute('title', dark ? 'Switch to light theme' : 'Switch to dark theme');
+    const current = (document.documentElement.dataset.theme as Theme) || 'christmas';
+    const nextLabel = themeMeta[current]?.label ?? 'light';
+    const label = `Switch to ${nextLabel} theme`;
+    themeToggle.setAttribute('aria-label', label);
+    themeToggle.setAttribute('title', label);
   };
 
   setScrolled();
@@ -108,13 +122,17 @@ function isActive(href: string): boolean {
 
   themeToggle?.addEventListener('click', () => {
     const root = document.documentElement;
-    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    const current = (root.dataset.theme as Theme) || 'christmas';
+    const next = themeMeta[current]?.next ?? 'light';
     root.dataset.theme = next;
     try {
       localStorage.setItem('antique-theme', next);
     } catch {
       /* storage may be unavailable */
     }
+    const themeColors = { light: '#f2ecdf', dark: '#14110d', christmas: '#182418' };
+    const meta = document.querySelector<HTMLMetaElement>('meta[data-theme-color]');
+    if (meta) meta.setAttribute('content', themeColors[next]);
     syncThemeLabel();
   });
 </script>
