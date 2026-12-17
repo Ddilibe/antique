@@ -2093,6 +2093,100 @@
     text-transform: uppercase;
   }
 
+  .prose sup {
+    font-size: 0.72em;
+    line-height: 0;
+    vertical-align: super;
+  }
+
+  .prose [data-footnote-ref] {
+    font-family: var(--font-mono);
+    font-size: 0.68em;
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 0;
+    margin-left: 0.15em;
+  }
+
+  .prose [data-footnote-ref]::before {
+    content: '[';
+  }
+
+  .prose [data-footnote-ref]::after {
+    content: ']';
+  }
+
+  .prose [data-footnote-ref]:hover {
+    color: var(--accent-warm);
+  }
+
+  .prose .footnotes,
+  .prose [data-footnotes] {
+    margin-top: 2.5rem;
+    padding-top: 1.25rem;
+    font-size: 0.88em;
+    color: var(--ink-soft);
+    border-top: 1px solid var(--line);
+  }
+
+  .prose .footnotes > h2,
+  .prose .footnotes > h3,
+  .prose .footnotes .sr-only,
+  .prose .footnotes #footnote-label,
+  .prose [data-footnotes] > h2,
+  .prose [data-footnotes] .sr-only,
+  .prose [data-footnotes] #footnote-label {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .prose .footnotes ol,
+  .prose [data-footnotes] ol {
+    padding-left: 1.25rem;
+  }
+
+  .prose .footnotes li,
+  .prose [data-footnotes] li {
+    padding-left: 0.25rem;
+  }
+
+  .prose .footnotes li + li,
+  .prose [data-footnotes] li + li {
+    margin-top: 0.65em;
+  }
+
+  .prose .footnotes p,
+  .prose [data-footnotes] p {
+    margin: 0;
+  }
+
+  .prose [data-footnote-backref] {
+    font-family: var(--font-mono);
+    font-size: 0.78em;
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 0;
+    margin-left: 0.35em;
+  }
+
+  .prose [data-footnote-backref]:hover {
+    color: var(--accent-warm);
+  }
+
+  .prose [id^='user-content-fn-'],
+  .prose [id^='user-content-fnref-'],
+  .prose li[id^='fn'],
+  .prose sup[id^='fnref'] {
+    scroll-margin-top: calc(var(--header-h) + 1.5rem);
+  }
+
   .note-page .prose {
     max-width: none;
     font-size: clamp(1.12rem, 1.02rem + 0.35vw, 1.32rem);
