@@ -60,7 +60,10 @@ export default defineConfig({
   integrations: [
     sitemap({
       filter: (page) =>
-        !page.includes('/search') && !page.includes('/404') && !page.includes('/page/'),
+        !page.includes('/search') &&
+        !page.includes('/404') &&
+        !page.includes('/page/') &&
+        !page.includes('/playbook'),
       serialize: (item) => {
         const lastmod = lastmods.get(new URL(item.url).pathname);
         return lastmod ? { ...item, lastmod } : item;

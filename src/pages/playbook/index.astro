@@ -1,0 +1,260 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPlaybook, getPlaybookTags, sortByImportance, importanceTone, originTone } from '../../lib/playbook';
+
+const entries = sortByImportance(getPlaybook());
+const categories = ['All', ...new Set(entries.map((e) => e.category))];
+const tags = getPlaybookTags(entries);
+const total = entries.length;
+---
+
+<BaseLayout
+  title="Interview & Self-Introduction Playbook"
+  description="A personal interview and self-introduction playbook."
+  noindex
+>
+  <header class="page-head">
+    <div class="container container--narrow">
+      <p class="eyebrow">Personal reference</p>
+      <h1 class="page-head__title">Interview &amp; Self-Introduction Playbook</h1>
+      <p class="page-head__lede">
+        A working library of prompts and answers for interviews, networking, and technical
+        conversations. {total} {total === 1 ? 'entry' : 'entries'}, kept for practice and recall.
+      </p>
+      <div class="cluster" style="margin-top: 1.5rem;">
+        <a class="button" href="/playbook/simulate">Practice mode</a>
+        <span class="newsletter__note">Private page · not indexed</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="section section--tight">
+    <div class="container">
+      <div class="playbook-controls" data-playbook-controls>
+        <div class="field playbook-controls__search">
+          <label for="pb-search">Search</label>
+          <input id="pb-search" type="search" placeholder="Search questions, tags, or keywords…" data-pb-search autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="pb-category">Category</label>
+          <select id="pb-category" class="playbook-select" data-pb-category>
+            {categories.map((c) => <option value={c}>{c}</option>)}
+          </select>
+        </div>
+        <div class="field">
+          <label for="pb-importance">Priority</label>
+          <select id="pb-importance" class="playbook-select" data-pb-importance>
+            <option value="All">All priorities</option>
+            <option value="Must Know">Must Know</option>
+            <option value="High Priority">High Priority</option>
+            <option value="Good to Know">Good to Know</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="pb-origin">Origin</label>
+          <select id="pb-origin" class="playbook-select" data-pb-origin>
+            <option value="All">All origins</option>
+            <option value="My Personal Script">My scripts</option>
+            <option value="Curated Best Answer">Curated answers</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="pb-sort">Sort</label>
+          <select id="pb-sort" class="playbook-select" data-pb-sort>
+            <option value="priority">Priority first</option>
+            <option value="category">Category</option>
+            <option value="alpha">Question A–Z</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="playbook-toolbar">
+        <p class="playbook-count" data-pb-count aria-live="polite">{total} {total === 1 ? 'entry' : 'entries'}</p>
+        <label class="playbook-toggle">
+          <input type="checkbox" data-pb-hide-answers />
+          <span>Hide answers (self-test)</span>
+        </label>
+      </div>
+
+      {tags.length > 0 && (
+        <div class="playbook-tagbar" aria-label="Filter by tag">
+          <button type="button" class="tag tag--filter is-active" data-pb-tag="all">all</button>
+          {tags.map((tag) => (
+            <button type="button" class="tag tag--filter" data-pb-tag={tag.toLowerCase()}>{tag}</button>
+          ))}
+        </div>
+      )}
+
+      <div class="playbook-list" data-pb-list>
+        {entries.map((entry) => (
+          <article
+            class="playbook-card"
+            data-pb-card
+            data-category={entry.category}
+            data-importance={entry.importance}
+            data-origin={entry.origin}
+            data-tags={entry.tags.join('|').toLowerCase()}
+            data-question={entry.question.toLowerCase()}
+            data-search={`${entry.question} ${entry.category} ${entry.tags.join(' ')} ${entry.keyPoints.join(' ')} ${entry.fullResponse} ${entry.personalTwist || ''}`.toLowerCase()}
+          >
+            <div class="playbook-card__top">
+              <div class="playbook-badges">
+                <span class:list={['pb-badge', `pb-badge--${importanceTone(entry.importance)}`]}>{entry.importance}</span>
+                <span class:list={['pb-badge', `pb-badge--${originTone(entry.origin)}`]}>{entry.origin === 'My Personal Script' ? 'My Script' : 'Curated'}</span>
+                <span class="pb-badge pb-badge--category">{entry.category}</span>
+              </div>
+            </div>
+
+            <h2 class="playbook-card__question">{entry.question}</h2>
+
+            {entry.tags.length > 0 && (
+              <div class="cluster" style="gap: 0.35rem; margin-top: 0.65rem;">
+                {entry.tags.map((tag) => <span class="tag">{tag}</span>)}
+              </div>
+            )}
+
+            <div class="playbook-card__answer" data-pb-answer>
+              <div class="playbook-anchors">
+                <p class="playbook-anchors__label">Memory anchors</p>
+                <ul class="playbook-anchors__list">
+                  {entry.keyPoints.map((point) => <li>{point}</li>)}
+                </ul>
+              </div>
+
+              <div class="playbook-response">
+                <p class="playbook-anchors__label">Full response</p>
+                <div class="playbook-response__text">
+                  {entry.fullResponse.split('\n').map((line) => line.trim() ? <p>{line}</p> : null)}
+                </div>
+              </div>
+
+              {entry.personalTwist && (
+                <div class="playbook-twist">
+                  <p class="playbook-anchors__label">Personal twist</p>
+                  <p class="playbook-twist__text">{entry.personalTwist}</p>
+                </div>
+              )}
+
+              {entry.followUps && entry.followUps.length > 0 && (
+                <div class="playbook-followups">
+                  <p class="playbook-anchors__label">Likely follow-ups</p>
+                  <ul class="playbook-followups__list">
+                    {entry.followUps.map((q) => <li>{q}</li>)}
+                  </ul>
+                </div>
+              )}
+
+              {entry.source && (
+                <p class="playbook-source">Source: {entry.source}</p>
+              )}
+            </div>
+
+            <button type="button" class="playbook-reveal" data-pb-reveal aria-expanded="true">
+              <span data-pb-reveal-label>Hide answer</span>
+            </button>
+          </article>
+        ))}
+      </div>
+
+      <p class="empty-state" data-pb-empty hidden>No entries match these filters.</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const search = document.querySelector<HTMLInputElement>('[data-pb-search]');
+  const category = document.querySelector<HTMLSelectElement>('[data-pb-category]');
+  const importance = document.querySelector<HTMLSelectElement>('[data-pb-importance]');
+  const origin = document.querySelector<HTMLSelectElement>('[data-pb-origin]');
+  const sort = document.querySelector<HTMLSelectElement>('[data-pb-sort]');
+  const hideAnswers = document.querySelector<HTMLInputElement>('[data-pb-hide-answers]');
+  const list = document.querySelector<HTMLElement>('[data-pb-list]');
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-pb-card]'));
+  const count = document.querySelector<HTMLElement>('[data-pb-count]');
+  const empty = document.querySelector<HTMLElement>('[data-pb-empty]');
+  const tagButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-pb-tag]'));
+
+  let activeTag = 'all';
+  const priorityRank: Record<string, number> = { 'Must Know': 0, 'High Priority': 1, 'Good to Know': 2 };
+
+  function apply() {
+    const q = (search?.value || '').trim().toLowerCase();
+    const cat = category?.value || 'All';
+    const imp = importance?.value || 'All';
+    const org = origin?.value || 'All';
+    const sortBy = sort?.value || 'priority';
+    const visible: HTMLElement[] = [];
+    for (const card of cards) {
+      const hay = card.dataset.search || '';
+      const tags = (card.dataset.tags || '').split('|').filter(Boolean);
+      const show = (!q || hay.includes(q))
+        && (cat === 'All' || card.dataset.category === cat)
+        && (imp === 'All' || card.dataset.importance === imp)
+        && (org === 'All' || card.dataset.origin === org)
+        && (activeTag === 'all' || tags.includes(activeTag));
+      card.hidden = !show;
+      if (show) visible.push(card);
+    }
+    visible.sort((a, b) => {
+      if (sortBy === 'alpha') return (a.dataset.question || '').localeCompare(b.dataset.question || '');
+      if (sortBy === 'category') {
+        const c = (a.dataset.category || '').localeCompare(b.dataset.category || '');
+        return c !== 0 ? c : (priorityRank[a.dataset.importance || ''] ?? 9) - (priorityRank[b.dataset.importance || ''] ?? 9);
+      }
+      const d = (priorityRank[a.dataset.importance || ''] ?? 9) - (priorityRank[b.dataset.importance || ''] ?? 9);
+      return d !== 0 ? d : (a.dataset.question || '').localeCompare(b.dataset.question || '');
+    });
+    for (const card of visible) list?.appendChild(card);
+    if (count) count.textContent = `${visible.length} ${visible.length === 1 ? 'entry' : 'entries'}`;
+    if (empty) empty.hidden = visible.length !== 0;
+  }
+
+  function setAnswersHidden(hidden: boolean) {
+    document.documentElement.classList.toggle('pb-hide-answers', hidden);
+    for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-pb-reveal]')) {
+      btn.setAttribute('aria-expanded', hidden ? 'false' : 'true');
+      const label = btn.querySelector<HTMLElement>('[data-pb-reveal-label]');
+      if (label) label.textContent = hidden ? 'Reveal answer' : 'Hide answer';
+      const answer = btn.closest<HTMLElement>('[data-pb-card]')?.querySelector<HTMLElement>('[data-pb-answer]');
+      answer?.classList.toggle('is-open', !hidden);
+    }
+  }
+
+  search?.addEventListener('input', apply);
+  category?.addEventListener('change', apply);
+  importance?.addEventListener('change', apply);
+  origin?.addEventListener('change', apply);
+  sort?.addEventListener('change', apply);
+  hideAnswers?.addEventListener('change', () => setAnswersHidden(hideAnswers.checked));
+
+  for (const btn of tagButtons) {
+    btn.addEventListener('click', () => {
+      activeTag = btn.dataset.pbTag || 'all';
+      for (const b of tagButtons) b.classList.toggle('is-active', b === btn);
+      apply();
+    });
+  }
+
+  for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-pb-reveal]')) {
+    btn.addEventListener('click', () => {
+      const card = btn.closest<HTMLElement>('[data-pb-card]');
+      const answer = card?.querySelector<HTMLElement>('[data-pb-answer]');
+      if (!answer) return;
+      const hiddenMode = document.documentElement.classList.contains('pb-hide-answers');
+      if (hiddenMode) {
+        const isOpen = answer.classList.toggle('is-open');
+        btn.setAttribute('aria-expanded', String(isOpen));
+        const label = btn.querySelector<HTMLElement>('[data-pb-reveal-label]');
+        if (label) label.textContent = isOpen ? 'Hide answer' : 'Reveal answer';
+      } else {
+        const nowHidden = answer.hasAttribute('hidden');
+        answer.toggleAttribute('hidden', !nowHidden);
+        btn.setAttribute('aria-expanded', String(nowHidden));
+        const label = btn.querySelector<HTMLElement>('[data-pb-reveal-label]');
+        if (label) label.textContent = nowHidden ? 'Hide answer' : 'Reveal answer';
+      }
+    });
+  }
+
+  apply();
+</script>

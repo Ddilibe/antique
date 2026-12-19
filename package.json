@@ -16,7 +16,8 @@
     "test:e2e": "playwright test",
     "og": "node scripts/generate-og.mjs",
     "image": "node scripts/add-image.mjs",
-    "indexnow": "node scripts/indexnow.mjs"
+    "indexnow": "node scripts/indexnow.mjs",
+    "playbook": "node scripts/playbook.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.3.10",

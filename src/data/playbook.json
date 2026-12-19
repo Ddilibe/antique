@@ -1,0 +1,100 @@
+[
+  {
+    "id": "tell-me-about-yourself",
+    "question": "Tell me about yourself.",
+    "category": "Self-Introduction",
+    "importance": "Must Know",
+    "origin": "My Personal Script",
+    "source": "",
+    "tags": [
+      "introduction",
+      "communication",
+      "career"
+    ],
+    "keyPoints": [
+      "Present: who I am now and the kind of work I focus on.",
+      "Past: the experience that shaped how I work (building, writing, learning in public).",
+      "Proof: one concrete example of impact or a project I'm proud of.",
+      "Future: why this role/team is the right next step."
+    ],
+    "fullResponse": "I'm Mangino, a software-focused builder who likes turning messy problems into clear, reliable systems. My background sits at the intersection of hands-on engineering and thoughtful communication — I enjoy not just making things work, but making them understandable.\n\nRecently I've been spending a lot of time building and writing: shipping small products, documenting what I learn, and getting comfortable explaining technical decisions to different audiences. One example I'm proud of is Antique, my personal site where I publish essays and notes; building it pushed me to care about details like structure, performance, and maintainable content workflows.\n\nWhat I'm looking for next is a team where I can contribute real engineering value, keep learning fast, and work on problems that matter to users. That's what drew me to this opportunity.",
+    "personalTwist": "",
+    "followUps": [
+      "What project are you most proud of and why?",
+      "What kind of role are you looking for next?",
+      "What would your teammates say it's like to work with you?"
+    ]
+  },
+  {
+    "id": "tell-me-about-a-time-you-disagreed",
+    "question": "Tell me about a time you disagreed with a teammate or stakeholder. How did you handle it?",
+    "category": "Behavioral",
+    "importance": "High Priority",
+    "origin": "Curated Best Answer",
+    "source": "STAR method (common interview framework)",
+    "tags": [
+      "conflict",
+      "communication",
+      "collaboration",
+      "leadership"
+    ],
+    "keyPoints": [
+      "Pick a real disagreement about the work, not a personal conflict.",
+      "Show you listened first and understood the other constraint.",
+      "Explain the evidence/tradeoff you used to decide.",
+      "End with the outcome and what you learned."
+    ],
+    "fullResponse": "Situation: On a project, a teammate and I disagreed on how to implement a feature — I preferred a simpler solution we could ship quickly, while they wanted a more flexible abstraction for future cases.\n\nTask: I needed to keep the relationship healthy and still land on a decision that was good for the project.\n\nAction: I asked them to walk me through the future cases they were worried about, and I shared the delivery risk I was seeing. Instead of debating opinions, we wrote down the options with tradeoffs: time to ship, complexity, and how hard each would be to change later. We agreed the simpler approach met the known requirements, and we documented the extension point so we could evolve it if the predicted case actually appeared.\n\nResult: We shipped on time, avoided unnecessary complexity, and the teammate felt heard because their concern was captured in the plan. The lesson I took away is to treat disagreement as a search for the best tradeoff, not a contest to win.",
+    "personalTwist": "When I use this, I swap in a real example from a project (e.g., choosing a simple content/data structure over a premature abstraction) and name the concrete tradeoff we measured.",
+    "followUps": [
+      "What would you do if you still couldn't agree?",
+      "How do you handle disagreement with a senior engineer or manager?",
+      "When is it right to push back versus commit?"
+    ]
+  },
+  {
+    "id": "explain-rest-api-to-a-beginner",
+    "question": "How would you explain what a REST API is?",
+    "category": "Technical",
+    "importance": "Good to Know",
+    "origin": "Curated Best Answer",
+    "source": "General web fundamentals (paraphrased)",
+    "tags": [
+      "api",
+      "web",
+      "fundamentals",
+      "communication"
+    ],
+    "keyPoints": [
+      "API = a way for software systems to talk to each other.",
+      "REST uses standard HTTP methods (GET/POST/PUT/DELETE) on resources (URLs).",
+      "Stateless requests: each request carries the info needed.",
+      "Use a simple real-world analogy, then give a concrete example."
+    ],
+    "fullResponse": "A REST API is a way for two software systems to communicate over the web using a common set of rules. \n\nI like to explain it with an analogy: think of a restaurant. You (the client) don't go into the kitchen; you give an order to a waiter (the API) using a menu of allowed requests. The kitchen (the server) prepares the result and the waiter brings back a response.\n\nIn REST, the \"things\" you work with are called resources, and each one has a URL. You use standard HTTP methods to act on them: GET to read, POST to create, PUT/PATCH to update, DELETE to remove. For example, `GET /users/42` might return the details for user 42.\n\nREST APIs are also stateless, which means each request includes the information the server needs to handle it, rather than relying on hidden session state. That makes them easier to scale and reason about.",
+    "personalTwist": "I keep the analogy short, then ground it in a concrete endpoint example. If the interviewer is technical, I mention status codes, JSON payloads, and idempotency.",
+    "followUps": [
+      "What's the difference between PUT and PATCH?",
+      "What does stateless mean in practice?",
+      "When would you not use REST?"
+    ]
+  },
+  {
+    "id": "what-is-my-primary-area-of-specialization",
+    "question": "What is my primary area of specialization?",
+    "category": "Technical",
+    "importance": "Must Know",
+    "origin": "My Personal Script",
+    "source": "",
+    "tags": [
+      "expertise"
+    ],
+    "keyPoints": [
+      "I am a Full-stack software engineering with a systems and backend bias",
+      "I focuse on connecting Python and TypeScript application layers with low-overhead infrastructure, automation, and domain-specific tooling."
+    ],
+    "fullResponse": "Full-stack software engineering with a systems and backend bias—focused on connecting Python and TypeScript application layers with low-overhead infrastructure, automation, and domain-specific tooling.",
+    "personalTwist": "",
+    "followUps": []
+  }
+]

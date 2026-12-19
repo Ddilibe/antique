@@ -1,0 +1,338 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPlaybook, sortByImportance } from '../../lib/playbook';
+
+const entries = sortByImportance(getPlaybook());
+const categories = ['All', ...new Set(entries.map((e) => e.category))];
+const payload = entries.map((e) => ({
+  id: e.id,
+  question: e.question,
+  category: e.category,
+  importance: e.importance,
+  origin: e.origin,
+  source: e.source || '',
+  tags: e.tags,
+  keyPoints: e.keyPoints,
+  fullResponse: e.fullResponse,
+  personalTwist: e.personalTwist || '',
+  followUps: e.followUps || [],
+}));
+---
+
+<BaseLayout
+  title="Mock Interview Simulator"
+  description="Practice interview and self-introduction answers."
+  noindex
+>
+  <header class="page-head">
+    <div class="container container--narrow">
+      <p class="eyebrow">Practice</p>
+      <h1 class="page-head__title">Mock Interview Simulator</h1>
+      <p class="page-head__lede">
+        A quiet rehearsal space. Speak your answer first, then compare it against your anchors.
+      </p>
+    </div>
+  </header>
+
+  <section class="section section--tight">
+    <div class="container container--narrow">
+      <div class="sim" data-sim data-payload={JSON.stringify(payload)}>
+        <div class="sim-setup" data-sim-setup>
+          <div class="sim-panel">
+            <p class="eyebrow">Session setup</p>
+            <h2 class="sim-panel__title">Configure your practice</h2>
+            <div class="sim-setup__grid">
+              <div class="field">
+                <label for="sim-category">Category</label>
+                <select id="sim-category" class="playbook-select" data-sim-category>
+                  <option value="All">Mixed interview</option>
+                  {categories.filter((c) => c !== 'All').map((c) => <option value={c}>{c}</option>)}
+                </select>
+              </div>
+              <div class="field">
+                <label for="sim-importance">Importance</label>
+                <select id="sim-importance" class="playbook-select" data-sim-importance>
+                  <option value="All">All levels</option>
+                  <option value="Must Know">Must Know only</option>
+                  <option value="High Priority">High Priority &amp; up</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sim-count">Questions</label>
+                <select id="sim-count" class="playbook-select" data-sim-count>
+                  <option value="3">3 questions</option>
+                  <option value="5" selected>5 questions</option>
+                  <option value="10">10 questions</option>
+                  <option value="all">All matching</option>
+                </select>
+              </div>
+            </div>
+            <p class="sim-setup__note" data-sim-match aria-live="polite"></p>
+            <div class="cluster" style="margin-top: 1.25rem;">
+              <button type="button" class="button" data-sim-start>Start session</button>
+              <a class="button button--ghost" href="/playbook">Back to library</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="sim-active" data-sim-active hidden>
+          <div class="sim-status">
+            <div class="sim-status__left">
+              <p class="sim-progress" data-sim-progress>Question 1 of 5</p>
+              <div class="playbook-badges" data-sim-badges></div>
+            </div>
+            <div class="sim-timer" data-sim-timer aria-live="off">
+              <span class="sim-timer__label">Time</span>
+              <span class="sim-timer__value" data-sim-time>0:00</span>
+            </div>
+          </div>
+
+          <div class="sim-panel sim-question">
+            <p class="eyebrow">Answer out loud, then reveal</p>
+            <h2 class="sim-question__text" data-sim-question></h2>
+            <p class="sim-question__tags" data-sim-tags></p>
+          </div>
+
+          <div class="sim-answer" data-sim-answer hidden>
+            <div class="playbook-anchors">
+              <p class="playbook-anchors__label">Memory anchors</p>
+              <ul class="playbook-anchors__list" data-sim-points></ul>
+            </div>
+            <div class="playbook-response">
+              <p class="playbook-anchors__label">Full response</p>
+              <div class="playbook-response__text" data-sim-response></div>
+            </div>
+            <div class="playbook-twist" data-sim-twist-wrap hidden>
+              <p class="playbook-anchors__label">Personal twist</p>
+              <p class="playbook-twist__text" data-sim-twist></p>
+            </div>
+            <div class="playbook-followups" data-sim-followups-wrap hidden>
+              <p class="playbook-anchors__label">Likely follow-ups</p>
+              <ul class="playbook-followups__list" data-sim-followups></ul>
+            </div>
+            <p class="playbook-source" data-sim-source hidden></p>
+          </div>
+
+          <div class="sim-actions">
+            <button type="button" class="button" data-sim-reveal>Reveal answer</button>
+            <div class="sim-rate" data-sim-rate hidden>
+              <p class="sim-rate__label">How did that go?</p>
+              <div class="sim-rate__buttons">
+                <button type="button" class="sim-rate__btn sim-rate__btn--good" data-sim-rate-btn="nailed">Nailed it</button>
+                <button type="button" class="sim-rate__btn sim-rate__btn--ok" data-sim-rate-btn="polish">Needs polish</button>
+                <button type="button" class="sim-rate__btn sim-rate__btn--miss" data-sim-rate-btn="blanked">Blanked</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sim-summary" data-sim-summary hidden>
+          <div class="sim-panel">
+            <p class="eyebrow">Session complete</p>
+            <h2 class="sim-panel__title">Your rehearsal</h2>
+            <div class="sim-score" data-sim-score></div>
+            <div class="sim-breakdown" data-sim-breakdown></div>
+            <div class="cluster" style="margin-top: 1.75rem;">
+              <button type="button" class="button" data-sim-again>Run another session</button>
+              <a class="button button--ghost" href="/playbook">Back to library</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  type Entry = {
+    id: string; question: string; category: string; importance: string; origin: string;
+    source: string; tags: string[]; keyPoints: string[]; fullResponse: string;
+    personalTwist: string; followUps: string[];
+  };
+  type Rating = 'nailed' | 'polish' | 'blanked';
+
+  const root = document.querySelector<HTMLElement>('[data-sim]');
+  if (!root) throw new Error('sim root missing');
+  const all: Entry[] = JSON.parse(root.dataset.payload || '[]');
+
+  const setup = root.querySelector<HTMLElement>('[data-sim-setup]')!;
+  const active = root.querySelector<HTMLElement>('[data-sim-active]')!;
+  const summary = root.querySelector<HTMLElement>('[data-sim-summary]')!;
+  const category = root.querySelector<HTMLSelectElement>('[data-sim-category]')!;
+  const importance = root.querySelector<HTMLSelectElement>('[data-sim-importance]')!;
+  const countSel = root.querySelector<HTMLSelectElement>('[data-sim-count]')!;
+  const matchEl = root.querySelector<HTMLElement>('[data-sim-match]')!;
+  const startBtn = root.querySelector<HTMLButtonElement>('[data-sim-start]')!;
+  const progress = root.querySelector<HTMLElement>('[data-sim-progress]')!;
+  const badges = root.querySelector<HTMLElement>('[data-sim-badges]')!;
+  const timerEl = root.querySelector<HTMLElement>('[data-sim-timer]')!;
+  const timeEl = root.querySelector<HTMLElement>('[data-sim-time]')!;
+  const questionEl = root.querySelector<HTMLElement>('[data-sim-question]')!;
+  const tagsEl = root.querySelector<HTMLElement>('[data-sim-tags]')!;
+  const answer = root.querySelector<HTMLElement>('[data-sim-answer]')!;
+  const pointsEl = root.querySelector<HTMLElement>('[data-sim-points]')!;
+  const responseEl = root.querySelector<HTMLElement>('[data-sim-response]')!;
+  const twistWrap = root.querySelector<HTMLElement>('[data-sim-twist-wrap]')!;
+  const twistEl = root.querySelector<HTMLElement>('[data-sim-twist]')!;
+  const followWrap = root.querySelector<HTMLElement>('[data-sim-followups-wrap]')!;
+  const followEl = root.querySelector<HTMLElement>('[data-sim-followups]')!;
+  const sourceEl = root.querySelector<HTMLElement>('[data-sim-source]')!;
+  const revealBtn = root.querySelector<HTMLButtonElement>('[data-sim-reveal]')!;
+  const rateWrap = root.querySelector<HTMLElement>('[data-sim-rate]')!;
+  const scoreEl = root.querySelector<HTMLElement>('[data-sim-score]')!;
+  const breakdownEl = root.querySelector<HTMLElement>('[data-sim-breakdown]')!;
+  const againBtn = root.querySelector<HTMLButtonElement>('[data-sim-again]')!;
+
+  let queue: Entry[] = [];
+  let index = 0;
+  let startedAt = 0;
+  let tick: number | null = null;
+  let results: { entry: Entry; seconds: number; rating: Rating }[] = [];
+
+  function shuffle<T>(arr: T[]): T[] {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function formatTime(totalSeconds: number): string {
+    const m = Math.floor(totalSeconds / 60);
+    const s = totalSeconds % 60;
+    return `${m}:${String(s).padStart(2, '0')}`;
+  }
+
+  function matching(): Entry[] {
+    const cat = category.value;
+    const imp = importance.value;
+    return all.filter((e) => {
+      const catOk = cat === 'All' || e.category === cat;
+      const impOk = imp === 'All' || (imp === 'Must Know' ? e.importance === 'Must Know' : (e.importance === 'Must Know' || e.importance === 'High Priority'));
+      return catOk && impOk;
+    });
+  }
+
+  function updateMatch() {
+    const m = matching();
+    matchEl.textContent = `${m.length} ${m.length === 1 ? 'question matches' : 'questions match'} these filters.`;
+    startBtn.disabled = m.length === 0;
+  }
+
+  function stopTimer() { if (tick !== null) { window.clearInterval(tick); tick = null; } }
+  function startTimer() {
+    startedAt = Date.now();
+    timerEl.classList.remove('is-over');
+    timeEl.textContent = '0:00';
+    stopTimer();
+    tick = window.setInterval(() => {
+      const sec = Math.floor((Date.now() - startedAt) / 1000);
+      timeEl.textContent = formatTime(sec);
+      timerEl.classList.toggle('is-over', sec > 90);
+    }, 250);
+  }
+
+  function badgeHtml(text: string, kind: string) {
+    return `<span class="pb-badge ${kind}">${text}</span>`;
+  }
+  function importanceClass(v: string) {
+    return v === 'Must Know' ? 'pb-badge--must' : v === 'High Priority' ? 'pb-badge--high' : 'pb-badge--good';
+  }
+
+  function renderQuestion() {
+    const e = queue[index];
+    progress.textContent = `Question ${index + 1} of ${queue.length}`;
+    badges.innerHTML = [
+      badgeHtml(e.importance, importanceClass(e.importance)),
+      badgeHtml(e.origin === 'My Personal Script' ? 'My Script' : 'Curated', e.origin === 'My Personal Script' ? 'pb-badge--mine' : 'pb-badge--curated'),
+      badgeHtml(e.category, 'pb-badge--category'),
+    ].join('');
+    questionEl.textContent = e.question;
+    tagsEl.textContent = e.tags.length ? e.tags.map((t) => `#${t}`).join('  ') : '';
+    answer.hidden = true;
+    revealBtn.hidden = false;
+    rateWrap.hidden = true;
+    pointsEl.innerHTML = e.keyPoints.map((p) => `<li>${escapeHtml(p)}</li>`).join('');
+    responseEl.innerHTML = e.fullResponse.split('\n').filter((l) => l.trim()).map((l) => `<p>${escapeHtml(l)}</p>`).join('');
+    if (e.personalTwist) { twistWrap.hidden = false; twistEl.textContent = e.personalTwist; } else { twistWrap.hidden = true; twistEl.textContent = ''; }
+    if (e.followUps.length) { followWrap.hidden = false; followEl.innerHTML = e.followUps.map((f) => `<li>${escapeHtml(f)}</li>`).join(''); } else { followWrap.hidden = true; followEl.innerHTML = ''; }
+    if (e.source) { sourceEl.hidden = false; sourceEl.textContent = `Source: ${e.source}`; } else { sourceEl.hidden = true; sourceEl.textContent = ''; }
+    startTimer();
+  }
+
+  function escapeHtml(s: string) {
+    return s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+  }
+
+  function begin() {
+    const pool = matching();
+    if (!pool.length) return;
+    const n = countSel.value === 'all' ? pool.length : Math.min(Number(countSel.value), pool.length);
+    queue = shuffle(pool).slice(0, n);
+    index = 0;
+    results = [];
+    setup.hidden = true;
+    summary.hidden = true;
+    active.hidden = false;
+    renderQuestion();
+  }
+
+  function reveal() {
+    answer.hidden = false;
+    revealBtn.hidden = true;
+    rateWrap.hidden = false;
+    stopTimer();
+  }
+
+  function rate(r: Rating) {
+    const seconds = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
+    results.push({ entry: queue[index], seconds, rating: r });
+    index += 1;
+    if (index < queue.length) renderQuestion();
+    else finish();
+  }
+
+  function finish() {
+    stopTimer();
+    active.hidden = true;
+    summary.hidden = false;
+    const nailed = results.filter((r) => r.rating === 'nailed').length;
+    const polish = results.filter((r) => r.rating === 'polish').length;
+    const blanked = results.filter((r) => r.rating === 'blanked').length;
+    const totalSec = results.reduce((s, r) => s + r.seconds, 0);
+    const avg = results.length ? Math.round(totalSec / results.length) : 0;
+    scoreEl.innerHTML = `
+      <div class="sim-score__item"><span class="sim-score__num">${nailed}</span><span class="sim-score__label">Nailed</span></div>
+      <div class="sim-score__item"><span class="sim-score__num">${polish}</span><span class="sim-score__label">Needs polish</span></div>
+      <div class="sim-score__item"><span class="sim-score__num">${blanked}</span><span class="sim-score__label">Blanked</span></div>
+      <div class="sim-score__item"><span class="sim-score__num">${formatTime(avg)}</span><span class="sim-score__label">Avg time</span></div>
+    `;
+    breakdownEl.innerHTML = `
+      <p class="playbook-anchors__label">Breakdown</p>
+      <ul class="sim-breakdown__list">
+        ${results.map((r) => {
+          const label = r.rating === 'nailed' ? 'Nailed it' : r.rating === 'polish' ? 'Needs polish' : 'Blanked';
+          const cls = r.rating === 'nailed' ? 'is-good' : r.rating === 'polish' ? 'is-ok' : 'is-miss';
+          return `<li class="sim-breakdown__item">
+            <span class="sim-breakdown__q">${escapeHtml(r.entry.question)}</span>
+            <span class="sim-breakdown__meta"><span class="sim-breakdown__time">${formatTime(r.seconds)}</span><span class="sim-breakdown__rating ${cls}">${label}</span></span>
+          </li>`;
+        }).join('')}
+      </ul>
+      ${(polish + blanked) > 0 ? `<p class="sim-breakdown__note">${polish + blanked} ${polish + blanked === 1 ? 'question needs' : 'questions need'} another pass. Run a focused session on those.</p>` : `<p class="sim-breakdown__note">Clean run. Keep the pace sharp.</p>`}
+    `;
+  }
+
+  category.addEventListener('change', updateMatch);
+  importance.addEventListener('change', updateMatch);
+  countSel.addEventListener('change', updateMatch);
+  startBtn.addEventListener('click', begin);
+  revealBtn.addEventListener('click', reveal);
+  againBtn.addEventListener('click', () => { summary.hidden = true; setup.hidden = false; updateMatch(); });
+  root.querySelectorAll<HTMLButtonElement>('[data-sim-rate-btn]').forEach((btn) => {
+    btn.addEventListener('click', () => rate((btn.dataset.simRateBtn as Rating) || 'polish'));
+  });
+
+  updateMatch();
+</script>
